@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#02070a">
+<title>HARMONIA NOMEN · Root Frame Engine</title>
+<style>
+:root{
+  --bg:#02070a;--bg2:#061015;--panel:#071218;--panel2:#0a171d;--gold:#d6a143;--gold2:#f0c778;
+  --cyan:#00bce9;--ivory:#e6dfcf;--muted:#78838a;--line:rgba(214,161,67,.22);--line2:rgba(0,188,233,.18);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+radial-gradient(circle at 50% -10%,rgba(0,188,233,.08),transparent 34%),
+radial-gradient(circle at 15% 15%,rgba(214,161,67,.05),transparent 24%),
+linear-gradient(180deg,#010406,#02070a 55%,#010406);
+color:var(--ivory);font-family:Inter,ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:hidden}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1920px;margin:auto;padding:12px}
+.topbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;padding:10px 18px;border:1px solid var(--line);background:rgba(3,10,14,.92);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:18px;min-width:360px}
+.monogram{width:72px;height:72px;filter:drop-shadow(0 0 14px rgba(214,161,67,.25))}
+.brand h1{font:400 clamp(1.1rem,2vw,2rem) Georgia,serif;letter-spacing:.14em;color:var(--gold2);margin:0}
+.brand small{display:block;color:#c7a76a;letter-spacing:.16em;margin-top:4px}
+.nav{display:flex;justify-content:center;gap:28px;font-size:.72rem;color:#a6acac}
+.nav span{padding:15px 2px;border-bottom:1px solid transparent}
+.nav span.active{color:var(--gold2);border-color:var(--gold2)}
+.status{font-size:.68rem;color:var(--cyan);border:1px solid var(--line2);padding:9px 12px;border-radius:99px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:360px minmax(620px,1fr) 360px;gap:10px;margin-top:10px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{border:1px solid var(--line);background:linear-gradient(180deg,rgba(8,19,25,.95),rgba(3,10,14,.96));box-shadow:inset 0 0 30px rgba(0,0,0,.24)}
+.ph{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ph h2{font:400 .86rem Georgia,serif;letter-spacing:.13em;color:var(--gold2);margin:0}
+.ph .tag{font-size:.61rem;color:var(--cyan);border:1px solid var(--line2);padding:4px 7px;border-radius:99px}
+.pb{padding:14px}
+label{display:block;color:#a3a8a6;font-size:.66rem;letter-spacing:.12em;margin:9px 0 6px}
+input[type=text],select{width:100%;background:#02080b;border:1px solid rgba(214,161,67,.28);padding:12px;color:var(--ivory);outline:none}
+input:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(214,161,67,.07)}
+.primary{width:100%;margin-top:10px;padding:12px;border:1px solid #d6a143;background:linear-gradient(135deg,#8d5a16,#d6a143 50%,#a86d1b);color:#fff7df;font-weight:800;letter-spacing:.12em}
+.idbox{margin-top:12px;padding:12px;border:1px solid rgba(214,161,67,.16);background:#030a0d}
+.idcode{font-size:.83rem;color:#e8dfca;overflow:auto;white-space:nowrap}
+.statrow{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(214,161,67,.12);margin-top:10px}
+.statrow div{background:#071118;padding:8px 4px;text-align:center}
+.statrow b{display:block;color:var(--gold2);font-size:.78rem}.statrow small{color:var(--muted);font-size:.52rem}
+.archgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.arch{background:#03090c;border:1px solid rgba(214,161,67,.2);padding:6px;color:#aaa;min-width:0}
+.arch.active,.arch:hover{border-color:var(--gold2);box-shadow:0 0 18px rgba(214,161,67,.12)}
+.arch canvas{width:100%;aspect-ratio:1;display:block;background:radial-gradient(circle,rgba(0,188,233,.04),transparent)}
+.arch span{display:block;font-size:.54rem;text-align:center;margin-top:5px;color:#b89d6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.range{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+.range output{text-align:right;color:var(--gold2);font-size:.67rem}
+.durations{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.durations button,.modes button{padding:9px;border:1px solid var(--line);background:#03090c;color:#aaa}
+.durations button.active,.modes button.active{border-color:var(--gold2);color:var(--gold2)}
+.swatches{display:flex;gap:14px;flex-wrap:wrap}
+.swatch{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);position:relative}
+.swatch.active:after{content:"";position:absolute;inset:5px;border:1px solid white;border-radius:50%}
+.stage-panel{min-height:860px}
+.stage-head{display:grid;grid-template-columns:1fr auto;gap:15px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.stage-head h2{font:400 1.18rem Georgia,serif;color:var(--gold2);letter-spacing:.12em;margin:0}
+.stage-head p{margin:3px 0 0;color:var(--muted);font-size:.7rem}
+.modes{display:flex;gap:7px}
+.stage-body{display:grid;grid-template-columns:128px minmax(0,1fr) 210px;gap:10px;padding:12px}
+.phases{border-right:1px solid var(--line);padding-right:10px}
+.phase{display:grid;grid-template-columns:18px 1fr;gap:8px;margin:12px 0;color:#8e9699;font-size:.63rem}
+.phase i{width:10px;height:10px;border:1px solid var(--gold);border-radius:50%;margin-top:2px;box-shadow:0 0 8px rgba(214,161,67,.25)}
+.visual{min-width:0}
+.canvas-wrap{aspect-ratio:1;border:1px solid rgba(214,161,67,.13);background:radial-gradient(circle,rgba(0,188,233,.07),rgba(2,7,10,.98) 66%);position:relative;overflow:hidden}
+.canvas-wrap:before{content:"";position:absolute;inset:8%;border:1px solid rgba(214,161,67,.08);border-radius:50%}
+canvas{display:block;width:100%;height:100%}
+.transport{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;margin-top:9px}
+.transport button{padding:9px 12px;border:1px solid var(--line);background:#03090c;color:#c6b27e}
+.progress{height:3px;background:#142229;position:relative}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));width:100%}
+.reading{border-left:1px solid var(--line);padding-left:10px}
+.metric{padding:8px 0;border-bottom:1px solid rgba(214,161,67,.1)}
+.metric small{color:#9aa1a0;font-size:.58rem;display:block}
+.metric b{font-size:.72rem;color:#e0d3b5;display:block;margin-top:3px}
+.gauge{width:72px;height:72px;border-radius:50%;margin:12px auto;display:grid;place-items:center;background:conic-gradient(var(--cyan) 0 78%,#172126 78%);position:relative}
+.gauge:before{content:"";position:absolute;inset:7px;background:#071118;border-radius:50%}
+.gauge span{position:relative;color:var(--gold2);font-size:.82rem}
+.gallery{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;padding:10px}
+.gitem{border:1px solid rgba(214,161,67,.18);padding:5px;background:#03090c}
+.gitem canvas{aspect-ratio:1}.gitem b{display:block;font-size:.56rem;color:#c0a36e;text-align:center}
+.chart{height:230px}.chart canvas{width:100%;height:100%}
+.exports{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.exports button{padding:13px 5px;border:1px solid var(--line);background:#03090c;color:#c7b27d;font-size:.65rem}
+.pendant-scene{min-height:500px;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 44%,#4b443c 0,#1b1815 34%,#090807 70%,#020202);overflow:hidden;padding-top:74px}
+.chain{position:absolute;left:50%;top:0;width:440px;height:150px;transform:translateX(-50%);pointer-events:none;z-index:1}.chain:before,.chain:after{content:"";position:absolute;top:-34px;width:250px;height:130px;border-bottom:5px double #b5b6b7;border-radius:0 0 55% 55%;filter:drop-shadow(0 2px 2px #000)}.chain:before{right:50%;transform:rotate(12deg);transform-origin:right bottom}.chain:after{left:50%;transform:rotate(-12deg);transform-origin:left bottom}
+.medallion{width:315px;aspect-ratio:1;border-radius:50%;position:relative;z-index:3;padding:11px;background:linear-gradient(145deg,#ffffff,#8f9295 24%,#e9e9e7 52%,#737679 76%,#f7f7f5);box-shadow:0 20px 55px #000,inset 0 0 18px #fff;transform:none}
+.medallion:before{content:"";position:absolute;width:36px;height:48px;border:8px solid #aeb1b4;border-radius:50%;top:-47px;left:calc(50% - 26px);box-shadow:inset 2px 0 5px #555,0 3px 5px #000;z-index:-1}.medallion:after{content:"";position:absolute;width:42px;height:25px;top:-24px;left:calc(50% - 21px);background:linear-gradient(90deg,#8c8f92,#f8f8f6,#909397);border-radius:8px 8px 3px 3px;z-index:2}
+.disc{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 45% 38%,#f7f4ed,#c9c7c1 70%,#a8a8a5);box-shadow:inset 0 0 20px #56585a}
+.disc canvas{mix-blend-mode:multiply}
+.note{padding:12px;color:#8f9898;font-size:.66rem;line-height:1.6}
+.footer{margin-top:10px;border:1px solid var(--line);padding:18px;display:flex;justify-content:space-between;gap:20px;color:#7c878c;font-size:.65rem}
+.toast{position:fixed;right:18px;bottom:18px;padding:12px 18px;border:1px solid var(--gold);background:#071118;transform:translateY(120px);transition:.25s;z-index:30}
+.toast.show{transform:none}
+@media(max-width:1450px){.grid{grid-template-columns:320px minmax(560px,1fr) 320px}.stage-body{grid-template-columns:105px minmax(0,1fr) 180px}}
+@media(max-width:1180px){.grid{grid-template-columns:1fr 1.7fr}.col.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}.stage-body{grid-template-columns:100px 1fr}.reading{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.gauge{margin:auto}.gallery{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:780px){.app{padding:6px}.topbar{grid-template-columns:1fr auto}.nav{display:none}.brand{min-width:0}.brand h1{font-size:1.1rem}.status{font-size:.55rem}.grid{display:block}.col{margin-bottom:8px}.stage-panel{min-height:auto}.stage-body{display:block}.phases{display:none}.reading{display:grid;grid-template-columns:1fr 1fr;border-left:0;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.gallery{grid-template-columns:repeat(2,1fr)}.col.right{display:block}.archgrid{grid-template-columns:repeat(4,1fr)}.footer{display:block}.footer div+div{margin-top:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand">
+  <svg class="monogram" viewBox="0 0 120 120" fill="none" role="img" aria-label="Logotipo geométrico HN">
+  <defs>
+    <filter id="hnGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="hnGold" x1="20" y1="15" x2="100" y2="105" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7D98A"/>
+      <stop offset=".52" stop-color="#D6A143"/>
+      <stop offset="1" stop-color="#8E5B16"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="53" stroke="url(#hnGold)" stroke-width="2.2"/>
+  <circle cx="60" cy="60" r="46" stroke="#D6A143" stroke-opacity=".38"/>
+  <polygon points="60,14 99,37 99,83 60,106 21,83 21,37" stroke="url(#hnGold)" stroke-width="2"/>
+  <polygon points="60,25 89,42 89,78 60,95 31,78 31,42" stroke="#00BCE9" stroke-opacity=".42"/>
+  <path d="M34 84V36M34 60H55M55 36V84" stroke="#F0C778" stroke-width="4" stroke-linecap="round"/>
+  <path d="M65 84V36L88 84V36" stroke="#F0C778" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="60" cy="60" r="7" fill="#00BCE9" filter="url(#hnGlow)"/>
+  <circle cx="60" cy="60" r="17" stroke="#00BCE9" stroke-opacity=".35"/>
+</svg>
+  <div><h1>HARMONIA NOMEN</h1><small>ROOT FRAME UNIQUE ENGINE v4.1</small></div>
+ </div>
+ <nav class="nav"><span class="active">INICIO</span><span>ARQUITECTURAS</span><span>GALERÍA</span><span>LECTURA</span><span>COLECCIÓN</span><span>ACERCA</span></nav>
+ <div class="status">● MOTOR NOMINAL CURATORIAL V6 ACTIVO</div>
+</header>
+
+<div class="grid">
+ <aside class="col left">
+  <section class="panel"><div class="ph"><h2>1. INGRESA TU NOMBRE</h2></div><div class="pb">
+   <input id="name" type="text" value="VALENTINA" maxlength="72" aria-label="Nombre">
+   <button id="generate" class="primary">GENERAR MI FIRMA</button>
+   <div class="idbox"><label>IDENTIFICADOR GEOMÉTRICO</label><div id="identifier" class="idcode"></div><div class="statrow" id="statrow"></div></div>
+  </div></section>
+
+  <section class="panel"><div class="ph"><h2>2. OCHO LINAJES ARTÍSTICOS</h2></div><div class="pb"><div id="archgrid" class="archgrid"></div></div></section>
+
+  <section class="panel"><div class="ph"><h2>3. CONTROLES GENERATIVOS</h2></div><div class="pb">
+   <label>DETALLE</label><div class="range"><input id="detail" type="range" min="1" max="5" value="4"><output id="detailOut">80%</output></div>
+   <label>INTENSIDAD</label><div class="range"><input id="glow" type="range" min="10" max="100" value="86"><output id="glowOut">86%</output></div>
+   <label>SIMETRÍA</label><div class="range"><input id="symmetry" type="range" min="90" max="100" value="100"><output id="symmetryOut">100%</output></div>
+   <label>DURACIÓN</label><div class="durations"><button data-dur="6">6s</button><button class="active" data-dur="9">9s</button><button data-dur="14">14s</button></div>
+  </div></section>
+
+  <section class="panel"><div class="ph"><h2>4. PALETA DE LUZ</h2></div><div class="pb"><div class="swatches">
+   <button class="swatch active" data-color="gold" style="background:radial-gradient(circle,#fff0a8,#c17a09)"></button>
+   <button class="swatch" data-color="cyan" style="background:radial-gradient(circle,#aef4ff,#008ec8)"></button>
+   <button class="swatch" data-color="green" style="background:radial-gradient(circle,#a8ffd3,#079253)"></button>
+   <button class="swatch" data-color="rose" style="background:radial-gradient(circle,#ffc0e4,#a91166)"></button>
+   <button class="swatch" data-color="prism" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></button>
+  </div></div></section>
+ </aside>
+
+ <main class="col center">
+  <section class="panel stage-panel">
+   <div class="stage-head">
+    <div><h2 id="stageTitle">01 · HEXÁGONO DE WEYL</h2><p id="stageSub">Sistema de raíces A₂</p></div>
+    <div class="modes"><button class="active" data-mode="ceremonial">CEREMONIAL</button><button data-mode="jewelry">JOYERÍA · SÍNTESIS DEL ARTE</button></div>
+   </div>
+   <div class="stage-body">
+    <div class="phases">
+     <div class="phase"><i></i><span>01<br>Sello inicial</span></div><div class="phase"><i></i><span>02<br>Contorno</span></div>
+     <div class="phase"><i></i><span>03<br>Arquitectura</span></div><div class="phase"><i></i><span>04<br>Campo Root Frame</span></div>
+     <div class="phase"><i></i><span>05<br>Nodos coercivos</span></div><div class="phase"><i></i><span>06<br>Núcleo Cartan</span></div>
+     <div class="phase"><i></i><span>07<br>Integración final</span></div>
+    </div>
+    <div class="visual">
+     <div class="canvas-wrap"><canvas id="mainCanvas" width="1100" height="1100"></canvas></div>
+     <div class="transport"><button id="play">▶ REPRODUCIR</button><div class="progress"><span id="progressBar"></span></div><button id="pause">PAUSAR</button><button id="restart">REINICIAR</button></div>
+    </div>
+    <div class="reading" id="reading"></div>
+   </div>
+  </section>
+ </main>
+
+ <aside class="col right">
+  <section class="panel"><div class="ph"><h2>FLUJO RG (7 ESCALAS)</h2></div><div class="pb chart"><canvas id="chartCanvas" width="700" height="420"></canvas></div></section>
+  <section class="panel"><div class="ph"><h2>EXPORTAR</h2></div><div class="pb exports">
+   <button id="png">PNG<br>CEREMONIAL</button><button id="jpng">PNG<br>JOYERÍA</button><button id="svg">SVG<br>VECTOR</button>
+   <button id="json">JSON<br>DATOS</button><button id="webm">WEBM<br>ANIMACIÓN</button><button id="share">COMPARTIR<br>FIRMA</button>
+  </div></section>
+  <section class="panel"><div class="ph"><h2>COLGANTE FINAL · SÍNTESIS ARMÓNICA 95%</h2></div>
+   <div class="pendant-scene"><div class="chain"></div><div class="medallion"><div class="disc"><canvas id="pendantCanvas" width="700" height="700"></canvas></div></div></div>
+   <div class="note">El colgante conserva una figura exclusiva, simétrica y legible. Cada nombre modifica proporciones, ritmo, niveles y conexiones sin convertir el resultado en un garabato.</div>
+</section>
+ </aside>
+</div>
+
+<footer class="footer"><div>SISTEMA DETERMINISTA · Root Frame Geometry · Gram · Captura · Torque · RG</div><div>© 2026 HARMONIA NOMEN · SALVADOR SING VÁZQUEZ · NEXUS ZERO</div><div>LA GEOMETRÍA ES TU VERDAD.</div></footer>
+</div>
+<div id="toast" class="toast">ARCHIVO GENERADO</div>
+<script>
+window.addEventListener("error",e=>{console.error(e.error||e.message)});
+const alphabet=[..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"];
+const values=Object.fromEntries(alphabet.map((c,i)=>[c,i+1]));
+const architectures=[
+ {name:"Hexágono de Weyl",sub:"Sistema de raíces A₂"},
+ {name:"Tríada Root–Pair",sub:"Pares opuestos"},
+ {name:"Gram Coercivo",sub:"Operador de Gram"},
+ {name:"Captura de Raíz",sub:"Dicotomía Cartan"},
+ {name:"Torque de Frontera",sub:"Flujo y tensión"},
+ {name:"Flujo RG",sub:"Evolución multiescala"},
+ {name:"Resonancia Dispersa",sub:"Geometría espectral"},
+ {name:"Cierre Infrared",sub:"Coherencia total"}
+];
+const palettes={
+ gold:["#d6a143","#f0c778","#00bce9"],
+ cyan:["#00bce9","#bcefff","#d6a143"],
+ green:["#13b66c","#baffd8","#00bce9"],
+ rose:["#d02d82","#ffc5e5","#00bce9"],
+ prism:["#f0c778","#00bce9","#d02d82"]
+};
+let state={name:"VALENTINA",arch:0,color:"gold",detail:4,glow:86,symmetry:100,duration:9,mode:"ceremonial",progress:1,playing:false,start:0,forced:false};
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+function normalizeName(s){return s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/Ü/g,"U").replace(/[^A-ZÑ]/g,"")}
+function fnv1a(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
+function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function digitalRoot(n){return n?1+(n-1)%9:0}
+function analyze(raw){
+ const n=normalizeName(raw)||"A",seq=[...n].map(c=>values[c]||1),sum=seq.reduce((a,b)=>a+b,0),root=digitalRoot(sum);
+ const unique=new Set([...n]).size,vowels=[...n].filter(c=>"AEIOU".includes(c)).length,s1=fnv1a(n),s2=fnv1a([...n].reverse().join("")+sum+n.length);
+ return{n,seq,sum,root,unique,vowels,seed:s1,seed2:s2,arch:((s1^(s2>>>7)^(sum*31))>>>0)%8,id:`HN-${n.slice(0,3)}-${String(s1%10000).padStart(4,"0")}-A2-${root}-${vowels}-${unique}`}
+}
+function rootFrameDNA(d){
+ const roots=[{x:1,y:0},{x:.5,y:.8660254},{x:-.5,y:.8660254},{x:-1,y:0},{x:-.5,y:-.8660254},{x:.5,y:-.8660254}],pairs=[[0,3],[1,4],[2,5]],raw=Array(6).fill(0);
+ d.seq.forEach((v,i)=>{const q=(v-1)%6,t=i/Math.max(1,d.seq.length-1);raw[q]+=(1+.75*t)*(1+((v*d.root+d.seed2%17)%11)/20)});
+ const m=Math.max(...raw,1),weights=raw.map((w,i)=>.18+.82*((w+.42*raw[(i+3)%6])/(m*1.42))),pairWeights=pairs.map(([a,b])=>(weights[a]+weights[b])/2);
+ let g00=0,g01=0,g11=0;roots.forEach((r,i)=>{g00+=weights[i]*r.x*r.x;g01+=weights[i]*r.x*r.y;g11+=weights[i]*r.y*r.y});
+ const tr=g00+g11; const di=Math.sqrt(Math.max(0,(g00-g11)**2+4*g01*g01)); const eig=[(tr-di)/2,(tr+di)/2]; const coercivity=eig[0]/Math.max(.001,eig[1]);
+ const dominant=pairWeights.indexOf(Math.max(...pairWeights)),active=pairWeights.map(x=>x>=.43);
+ let gap=.74+.18*coercivity,gapFlow=[gap],losses=[];
+ for(let k=0;k<7;k++){let eps=(.035+(d.seed%23)/1000)*.54**k,omega=(.018+(d.seed2%13)/1000)*.48**k;losses.push(eps+omega);gap=Math.max(.18,(1-eps)*gap-omega);gapFlow.push(gap)}
+ return{roots,pairs,weights,pairWeights,g00,g01,g11,eig,coercivity,dominant,active,gapFlow,losses,torque:pairWeights.reduce((a,b)=>a+b,0)/3,branch:active.filter(Boolean).length>=2?"COMPLETO":"AXIAL"}
+}
+let data=analyze(state.name),rf=rootFrameDNA(data);
+
+function nominalDNA(d){
+ const n=d.seq.length;
+ const nodes=d.seq.map((v,i)=>{
+  const prev=d.seq[(i-1+n)%n],next=d.seq[(i+1)%n];
+  const positional=(i+1)/(n+1);
+  const orderWarp=((Math.imul(v+17,i+31)^d.seed2)>>>0)/4294967296;
+  const transition=((next-prev+27)%27)/27;
+  return {i,v,family:(v-1)%6,angle:-Math.PI/2+(v-1)*Math.PI*2/27+(orderWarp-.5)*.34+(transition-.5)*.22,radius:.19+.66*positional+.09*(orderWarp-.5),transition,orderWarp,vowel:"AEIOU".includes(d.n[i]),repeat:d.n.indexOf(d.n[i])!==i};
+ });
+ const transitions=nodes.map((a,i)=>{const b=nodes[(i+1)%n];return{from:i,to:(i+1)%n,curvature:a.vowel?(.12+.22*a.transition):0,weight:.45+.55*((a.v+b.v+d.root)%27)/27}});
+ const chords=[],used=new Set();
+ for(let i=0;i<n;i++){const jump=1+((d.seq[i]*7+d.seq[(i+1)%n]*11+i*13+d.root)%Math.max(1,n-1)),j=(i+jump)%n;if(i!==j){const key=[Math.min(i,j),Math.max(i,j)].join('-');if(!used.has(key)){used.add(key);chords.push({a:i,b:j,w:.35+.65*((d.seq[i]*d.seq[j])%27)/27})}}}
+ const symmetry=3+((d.seed^(d.seed2>>>11)^d.sum)%6),phase=((d.seed2%100000)/100000)*Math.PI*2,contour=3+((d.sum+d.unique+d.root)%7),lobes=3+((d.seed>>>5)%8),twist=.08+((d.seed2>>>9)%100)/520;
+ const signature=[symmetry,contour,lobes,...nodes.slice(0,12).map(x=>Math.round((x.angle%(Math.PI*2))*1000)),...chords.slice(0,12).map(x=>x.a*37+x.b*101)].join('.');
+ return{nodes,transitions,chords,symmetry,phase,contour,lobes,twist,signature};
+}
+let ndna=nominalDNA(data);
+
+function circle(ctx,r,x=0,y=0){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()}
+function line(ctx,x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function shape(ctx,n,r,rot=0){ctx.beginPath();for(let i=0;i<=n;i++){let a=rot+i*Math.PI*2/n,x=Math.cos(a)*r,y=Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+function rose(ctx,k,r,phase=0){ctx.beginPath();for(let i=0;i<520;i++){let a=i/519*Math.PI*2,rr=r*Math.cos(k*a+phase),x=rr*Math.cos(a),y=rr*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+function drawRootField(ctx,R,simple=false){
+ const strands=simple?6:12,steps=simple?80:160,phase=(data.seed%360)*Math.PI/180;
+ ctx.save();ctx.globalAlpha*=simple?.34:.22;
+ for(let s=0;s<strands;s++){
+  const pair=s%3,sgn=s%2?1:-1,base=pair*Math.PI/3+phase*.06;
+  for(const mirror of [0,Math.PI]){
+   ctx.beginPath();
+   for(let i=0;i<steps;i++){let t=i/(steps-1),rr=R*(.12+.82*t),bend=sgn*(.16+.30*rf.pairWeights[pair])*(1-rf.coercivity*.3)*Math.sin(Math.PI*t),a=base+mirror+bend+.14*rf.gapFlow[Math.min(7,Math.floor(t*7))]*t;
+    let x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+   ctx.stroke()
+  }
+ }ctx.restore()
+}
+function drawRootHex(ctx,R){
+ const pts=rf.roots.map((r,i)=>({x:r.x*R*(.78+.16*rf.weights[i]),y:r.y*R*(.78+.16*rf.weights[i])}));
+ ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();rf.pairs.forEach(([a,b])=>line(ctx,pts[a].x,pts[a].y,pts[b].x,pts[b].y))
+}
+function drawArchitecture(ctx,idx,R,simple=false){
+ ctx.save();drawRootField(ctx,R,simple);ctx.rotate((data.seed2%6)*Math.PI/3);
+ const P=rf.pairWeights,W=rf.weights;
+ switch(idx){
+  case 0:drawRootHex(ctx,R);shape(ctx,6,R*.44,Math.PI/6);shape(ctx,3,R*.55,-Math.PI/2);shape(ctx,3,R*.55,Math.PI/2);circle(ctx,R*.18);break;
+  case 1:for(let p=0;p<3;p++){ctx.save();ctx.rotate(p*Math.PI/3);let L=R*(.45+.22*P[p]);line(ctx,-L,0,L,0);circle(ctx,R*.1,L,0);circle(ctx,R*.1,-L,0);ctx.restore()}shape(ctx,6,R*.64,Math.PI/6);circle(ctx,R*.15);break;
+  case 2:{let ang=.5*Math.atan2(2*rf.g01,rf.g00-rf.g11);ctx.save();ctx.rotate(ang);let A=R*.67,B=R*(.31+.30*Math.sqrt(rf.eig[0]/Math.max(.001,rf.eig[1])));ctx.beginPath();ctx.ellipse(0,0,A,B,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(0,0,A*.72,B*.72,0,0,Math.PI*2);ctx.stroke();line(ctx,-A,0,A,0);line(ctx,0,-B,0,B);ctx.restore();rose(ctx,6,R*.52,0);break}
+  case 3:drawRootHex(ctx,R*.92);for(let p=0;p<3;p++){ctx.save();ctx.rotate(p*Math.PI/3);let L=R*(rf.active[p]?.72:.42);line(ctx,-L,0,L,0);if(rf.active[p]){circle(ctx,R*.085,L*.78,0);circle(ctx,R*.085,-L*.78,0)}ctx.restore()}circle(ctx,R*.17);break;
+  case 4:shape(ctx,12,R*.72,Math.PI/12);for(let i=0;i<12;i++){let q=i%6,a=i*Math.PI/6;line(ctx,Math.cos(a)*R*(.34-.04*W[q]),Math.sin(a)*R*(.34-.04*W[q]),Math.cos(a)*R*(.74+.04*W[q]),Math.sin(a)*R*(.74+.04*W[q]))}rose(ctx,3,R*.46,0);circle(ctx,R*.12);break;
+  case 5:for(let k=0;k<(simple?4:7);k++)shape(ctx,6,R*(.16+k*.075),Math.PI/6+(k%2?1:-1)*(.05*k+rf.gapFlow[k]*.07));for(let i=0;i<6;i++){let a=i*Math.PI/3;line(ctx,Math.cos(a)*R*.14,Math.sin(a)*R*.14,Math.cos(a)*R*.70,Math.sin(a)*R*.70)}break;
+  case 6:drawRootHex(ctx,R*.94);for(let i=0;i<6;i++){let a=i*Math.PI/3,r=R*(.32+.30*W[i]);circle(ctx,R*(.035+.025*W[i]),Math.cos(a)*r,Math.sin(a)*r)}shape(ctx,3,R*.48,-Math.PI/2);shape(ctx,3,R*.48,Math.PI/2);circle(ctx,R*.10);break;
+  case 7:for(let k=0;k<(simple?3:5);k++)circle(ctx,R*(.17+k*.105));shape(ctx,6,R*.67,Math.PI/6);shape(ctx,3,R*.54,-Math.PI/2);shape(ctx,3,R*.54,Math.PI/2);rose(ctx,6,R*.45,0);circle(ctx,R*.08);break;
+ }ctx.restore()
+}
+function nominalPoint(node,R,copy=0){const a=node.angle+copy*Math.PI*2/ndna.symmetry+ndna.phase*.08;return{x:Math.cos(a)*R*node.radius,y:Math.sin(a)*R*node.radius}}
+function route(ctx,R){
+ const n=ndna.nodes.length;if(!n)return;ctx.save();ctx.globalAlpha*=.36*Math.max(0,Math.min(1,(state.progress-.42)/.3));
+ for(let c=0;c<ndna.symmetry;c++){
+  const pts=ndna.nodes.map(x=>nominalPoint(x,R,c));ctx.beginPath();
+  pts.forEach((q,i)=>{if(i===0)ctx.moveTo(q.x,q.y);else{const a=pts[i-1],m=ndna.transitions[i-1];if(m.curvature>0){const mx=(a.x+q.x)/2,my=(a.y+q.y)/2,dx=q.x-a.x,dy=q.y-a.y,L=Math.hypot(dx,dy)||1,amp=R*m.curvature*.22;ctx.quadraticCurveTo(mx-dy/L*amp,my+dx/L*amp,q.x,q.y)}else ctx.lineTo(q.x,q.y)}});ctx.stroke();
+  ndna.chords.slice(0,Math.max(2,Math.min(8,state.detail+2))).forEach(ch=>{const a=pts[ch.a],b=pts[ch.b];line(ctx,a.x,a.y,b.x,b.y)});
+ }
+ ctx.restore();
+}
+
+
+function artisticProfile(d){
+ const seq=d.seq;
+ const n=seq.length;
+ const vowels=seq.filter((_,i)=>"AEIOU".includes(d.n[i])).length;
+ const repeats=n-new Set(d.n).size;
+ const intervalRhythm=seq.map((v,i)=>Math.abs(v-seq[(i+1)%n]));
+ const avgInterval=intervalRhythm.reduce((a,b)=>a+b,0)/Math.max(1,n);
+ return{
+   balance:.45+.5*((d.seed>>>3)%100)/100,
+   openness:.35+.55*((d.seed2>>>5)%100)/100,
+   rhythm:.35+.6*Math.min(1,avgInterval/18),
+   softness:.25+.65*(vowels/Math.max(1,n)),
+   recurrence:.25+.65*(repeats/Math.max(1,n)),
+   complexity:.38+.5*Math.min(1,n/12)
+ };
+}
+let aprofile=artisticProfile(data);
+
+function curateArtComposition(d){
+ const rng=mulberry32(d.seed ^ Math.imul(d.seed2,0x85EBCA6B));
+ const candidates=[];
+ for(let i=0;i<36;i++){
+   const symmetry=5+Math.floor(rng()*4); // 5–8, avoids weak 3/4-fold outputs
+   const outerSides=[6,8,10,12][Math.floor(rng()*4)];
+   const motif=Math.floor(rng()*8);
+   const layers=2+Math.floor(rng()*3);
+   const petals=5+Math.floor(rng()*5);
+   const inner=.18+rng()*.11;
+   const middle=.43+rng()*.13;
+   const outer=.76+rng()*.10;
+   const phase=rng()*Math.PI*2;
+   const skip=2+Math.floor(rng()*Math.max(2,Math.floor(symmetry/2)-1));
+   const lineBudget=outerSides + symmetry*(layers+1) + petals*2;
+   const spacing=Math.min(middle-inner,outer-middle);
+   const golden=1-Math.min(1,Math.abs((middle/Math.max(.001,outer))-0.618));
+   const symmetryScore=1-Math.abs(symmetry-6.5)/6.5;
+   const densityScore=1-Math.min(1,Math.abs(lineBudget-30)/34);
+   const negativeSpace=Math.min(1,spacing/.28);
+   const uniqueness=((d.seed>>>((i%4)*6))&63)/63;
+   const moodFit=1-Math.abs((layers/4)-aprofile.complexity);
+   const opennessFit=1-Math.abs(negativeSpace-aprofile.openness);
+   const rhythmFit=1-Math.abs((petals/9)-aprofile.rhythm);
+   const score=.24*symmetryScore+.21*golden+.20*negativeSpace+.14*densityScore+.08*uniqueness+.05*moodFit+.04*opennessFit+.04*rhythmFit;
+   candidates.push({symmetry,outerSides,motif,layers,petals,inner,middle,outer,phase,skip,lineBudget,score});
+ }
+ candidates.sort((a,b)=>b.score-a.score);
+ return candidates[0];
+}
+let art=curateArtComposition(data);
+
+function drawLoopedPetal(ctx,count,R,inner,phase){
+ for(let i=0;i<count;i++){
+   const a=phase+i*Math.PI*2/count;
+   ctx.save();ctx.rotate(a);
+   ctx.beginPath();
+   ctx.moveTo(0,-inner);
+   ctx.bezierCurveTo(R*.28,-R*.34,R*.42,-R*.10,0,-R);
+   ctx.bezierCurveTo(-R*.42,-R*.10,-R*.28,-R*.34,0,-inner);
+   ctx.stroke();
+   ctx.restore();
+ }
+}
+function drawStarPolygon(ctx,n,skip,R,rot){
+ const pts=Array.from({length:n},(_,i)=>{
+   const a=rot+i*Math.PI*2/n;return{x:Math.cos(a)*R,y:Math.sin(a)*R}
+ });
+ const visited=new Set();let start=0;
+ while(visited.size<n){
+   while(visited.has(start)&&start<n)start++;
+   if(start>=n)break;
+   let j=start;ctx.beginPath();
+   for(let k=0;k<=n;k++){const p=pts[j];k?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);visited.add(j);j=(j+skip)%n;if(j===start){ctx.closePath();break}}
+   ctx.stroke();
+ }
+}
+function drawJewelrySynthesis(ctx,idx,U){
+ const A=art;
+ ctx.save();ctx.rotate(A.phase);
+
+ // One calm outer boundary.
+ circle(ctx,U*.985);
+
+ // Main silhouette: architecture lineage + curated nominal parameters.
+ switch(idx){
+  case 0: { // Weyl celestial seal
+   shape(ctx,6,U*A.outer,Math.PI/6);
+   shape(ctx,3,U*(A.middle+.08),-Math.PI/2);
+   shape(ctx,3,U*(A.middle+.08),Math.PI/2);
+   shape(ctx,6,U*A.middle,Math.PI/6);
+   for(let i=0;i<6;i+=2){let a=Math.PI/6+i*Math.PI/3;line(ctx,Math.cos(a)*U*A.middle,Math.sin(a)*U*A.middle,Math.cos(a)*U*A.outer,Math.sin(a)*U*A.outer)}
+   break;
+  }
+  case 1: { // Root-pair orbital trinity
+   const r=U*(.25+.035*(data.root%3)),offset=U*(.29+.025*(data.unique%3));
+   for(let i=0;i<3;i++){let a=i*Math.PI*2/3;circle(ctx,r,Math.cos(a)*offset,Math.sin(a)*offset)}
+   shape(ctx,3,U*(A.middle+.08),-Math.PI/2);
+   circle(ctx,U*A.inner);
+   break;
+  }
+  case 2: { // Gram harmonic flower
+   drawLoopedPetal(ctx,A.petals,U*A.outer,U*A.inner,A.phase*.17);
+   circle(ctx,U*A.middle);
+   shape(ctx,A.outerSides,U*(A.middle+.10),Math.PI/A.outerSides);
+   break;
+  }
+  case 3: { // Root capture, strong axial clarity
+   shape(ctx,6,U*A.outer,Math.PI/6);
+   circle(ctx,U*A.inner);
+   for(let p=0;p<3;p++){
+     ctx.save();ctx.rotate((p-rf.dominant)*Math.PI/3);
+     const L=U*(p===rf.dominant?A.outer:.54);
+     line(ctx,-L,0,-U*A.inner,0);line(ctx,U*A.inner,0,L,0);
+     if(p===rf.dominant){circle(ctx,U*.055,L,0);circle(ctx,U*.055,-L,0)}
+     ctx.restore();
+   }
+   shape(ctx,6,U*A.middle,Math.PI/6);
+   break;
+  }
+  case 4: { // Boundary torque, woven crown
+   shape(ctx,A.outerSides,U*A.outer,-Math.PI/2);
+   shape(ctx,A.outerSides,U*A.middle,-Math.PI/2+Math.PI/A.outerSides);
+   for(let i=0;i<A.outerSides;i++){
+     const a=-Math.PI/2+i*Math.PI*2/A.outerSides;
+     const b=a+(i%2?1:-1)*Math.PI/A.outerSides;
+     line(ctx,Math.cos(a)*U*A.outer,Math.sin(a)*U*A.outer,Math.cos(b)*U*A.middle,Math.sin(b)*U*A.middle);
+   }
+   circle(ctx,U*A.inner);
+   break;
+  }
+  case 5: { // RG concentric evolution
+   for(let k=0;k<A.layers;k++){
+     const r=U*(A.inner+.16+k*(A.outer-A.inner-.16)/Math.max(1,A.layers-1));
+     shape(ctx,A.symmetry,r,-Math.PI/2+(k%2?1:-1)*(.04+.025*k));
+   }
+   for(let i=0;i<A.symmetry;i++){let a=-Math.PI/2+i*Math.PI*2/A.symmetry;line(ctx,Math.cos(a)*U*A.inner,Math.sin(a)*U*A.inner,Math.cos(a)*U*A.outer,Math.sin(a)*U*A.outer)}
+   break;
+  }
+  case 6: { // Sparse resonance constellation
+   shape(ctx,A.symmetry,U*A.outer,-Math.PI/2);
+   drawStarPolygon(ctx,A.symmetry,Math.min(A.skip,Math.floor(A.symmetry/2)),U*A.outer,-Math.PI/2);
+   for(let i=0;i<A.symmetry;i++){let a=-Math.PI/2+i*Math.PI*2/A.symmetry;circle(ctx,U*.045,Math.cos(a)*U*A.outer,Math.sin(a)*U*A.outer)}
+   circle(ctx,U*A.inner);
+   break;
+  }
+  case 7: { // Infrared closure mandala
+   shape(ctx,A.outerSides,U*A.outer,-Math.PI/2);
+   drawLoopedPetal(ctx,A.petals,U*(A.middle+.12),U*A.inner,0);
+   circle(ctx,U*A.middle);
+   shape(ctx,Math.max(5,A.symmetry),U*(A.middle-.08),-Math.PI/2);
+   circle(ctx,U*A.inner);
+   break;
+  }
+ }
+
+ // Final nominal seal: controlled, centered and unique.
+ const coreSides=5+((data.seq[0]+data.seq.at(-1)+data.root)%4);
+ shape(ctx,coreSides,U*(A.inner*.72),-Math.PI/2+A.phase*.05);
+ circle(ctx,U*(A.inner*.34));
+ ctx.restore();
+}function render(canvas,simple=false,customArch=null,thumb=false){
+ const ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height,sc=Math.min(W,H)/1100;
+ ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2,H/2);ctx.scale(sc,sc);
+ const pal=palettes[state.color],idx=customArch??state.arch,prog=state.progress;
+ ctx.lineCap="round";ctx.lineJoin="round";
+
+ if(simple){
+   // Superficie plateada/marfil; líneas como grabado fino.
+   const grad=ctx.createRadialGradient(-110,-140,35,0,0,560);
+   grad.addColorStop(0,"#faf8f2");grad.addColorStop(.68,"#d7d4cd");grad.addColorStop(1,"#b3b4b1");
+   ctx.fillStyle=grad;ctx.fillRect(-550,-550,1100,1100);
+   ctx.strokeStyle="#4c5053";ctx.fillStyle="#4c5053";ctx.lineWidth=2.35;ctx.globalAlpha=.92;
+   ctx.shadowColor="rgba(255,255,255,.22)";ctx.shadowBlur=.8;
+   drawJewelrySynthesis(ctx,idx,490*.95);
+
+   // Punto cian discreto como esmalte; no agrega más geometría.
+   ctx.globalAlpha=1;ctx.fillStyle="#00aeda";ctx.shadowColor="#00bce9";ctx.shadowBlur=16;
+   ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.fill();
+ }else{
+   ctx.fillStyle="#02070a";ctx.fillRect(-550,-550,1100,1100);
+   function layer(width,alpha,blur){
+     ctx.strokeStyle=pal[0];ctx.fillStyle=pal[1];ctx.lineWidth=width;ctx.globalAlpha=alpha;
+     ctx.shadowColor=pal[0];ctx.shadowBlur=blur;
+     circle(ctx,490);circle(ctx,462);drawArchitecture(ctx,idx,470,false);route(ctx,470);
+   }
+   if(!thumb)layer(8,.10+state.glow/900,state.glow/5);
+   layer(1.5,.88,thumb?2:state.glow/16);
+   ctx.globalAlpha=Math.max(0,Math.min(1,(prog-.76)/.24));
+   ctx.fillStyle=pal[2];ctx.shadowColor=pal[2];ctx.shadowBlur=25;
+   ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore()
+}
+function drawChart(){
+ const c=$("#chartCanvas"),ctx=c.getContext("2d"),W=c.width,H=c.height;ctx.clearRect(0,0,W,H);ctx.fillStyle="#03090c";ctx.fillRect(0,0,W,H);ctx.strokeStyle="rgba(214,161,67,.13)";ctx.lineWidth=1;
+ for(let i=0;i<8;i++){let x=50+i*(W-90)/7;line(ctx,x,25,x,H-55)}for(let j=0;j<5;j++){let y=30+j*(H-90)/4;line(ctx,48,y,W-35,y)}
+ ctx.strokeStyle="#00bce9";ctx.lineWidth=3;ctx.shadowColor="#00bce9";ctx.shadowBlur=12;ctx.beginPath();
+ rf.gapFlow.forEach((v,i)=>{let x=50+i*(W-90)/7,y=(H-55)-v*(H-100);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+ ctx.shadowBlur=0;rf.gapFlow.forEach((v,i)=>{let x=50+i*(W-90)/7,y=(H-55)-v*(H-100);ctx.fillStyle="#dffaff";ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9aa";ctx.font="18px monospace";ctx.fillText("k"+i,x-8,H-25)})
+}
+function updateUI(){
+ data=analyze(state.name);rf=rootFrameDNA(data);ndna=nominalDNA(data);aprofile=artisticProfile(data);art=curateArtComposition(data);if(!state.forced)state.arch=data.arch;
+ $("#identifier").textContent=data.id;$("#statrow").innerHTML=[["LETRAS",data.n.length],["SUMA",data.sum],["RAÍZ",data.root],["VOCALES",data.vowels],["ÚNICAS",data.unique]].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join("");
+ $("#stageTitle").textContent=`${String(state.arch+1).padStart(2,"0")} · ${architectures[state.arch].name.toUpperCase()}`;$("#stageSub").textContent=`${architectures[state.arch].sub} · Simetría nominal ${ndna.symmetry}`;
+ $("#reading").innerHTML=`<div class="metric"><small>ÍNDICE ARTÍSTICO</small><b>${(art.score*100).toFixed(1)} / 100</b></div><div class="metric"><small>PERFIL DE LA OBRA</small><b>Ritmo ${(aprofile.rhythm*100).toFixed(0)} · Apertura ${(aprofile.openness*100).toFixed(0)} · Suavidad ${(aprofile.softness*100).toFixed(0)}</b></div><div class="metric"><small>FIRMA TOPOLÓGICA</small><b>${ndna.signature.slice(0,32)}…</b></div><div class="metric"><small>SIMETRÍA NOMINAL</small><b>${ndna.symmetry} EJES</b></div><div class="metric"><small>NODOS / ACORDES</small><b>${ndna.nodes.length} / ${ndna.chords.length}</b></div><div class="metric"><small>PESOS ROOT–PAIR</small><b>${rf.pairWeights.map(x=>x.toFixed(3)).join(" · ")}</b></div><div class="metric"><small>AUTOVALORES GRAM</small><b>${rf.eig[1].toFixed(3)} / ${rf.eig[0].toFixed(3)}</b></div><div class="gauge"><span>${rf.coercivity.toFixed(3)}</span></div><div class="metric"><small>PAR DOMINANTE</small><b>α${rf.dominant+1} / −α${rf.dominant+1}</b></div>`;
+ $$(".arch").forEach((x,i)=>x.classList.toggle("active",i===state.arch));render($("#mainCanvas"),state.mode==="jewelry");render($("#pendantCanvas"),true);drawChart();
+}function tick(t){if(!state.playing)return;state.progress=Math.min(1,(t-state.start)/(state.duration*1000));$("#progressBar").style.width=(state.progress*100)+"%";render($("#mainCanvas"),state.mode==="jewelry");render($("#pendantCanvas"),true);if(state.progress<1)requestAnimationFrame(tick);else state.playing=false}
+function play(){if(state.progress>=1)state.progress=0;state.start=performance.now()-state.progress*state.duration*1000;state.playing=true;requestAnimationFrame(tick)}
+function pause(){state.playing=false}
+function restart(){state.progress=0;render($("#mainCanvas"),state.mode==="jewelry");play()}
+function toast(msg="ARCHIVO GENERADO"){let t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1600)}
+function slug(){return normalizeName(state.name).toLowerCase()||"nombre"}
+function download(blob,name){let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast()}
+function canvasPng(c,name){c.toBlob(b=>download(b,name),"image/png")}
+function svgExport(){let pal=palettes[state.color],svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"><rect width="1200" height="1200" fill="#02070a"/><g transform="translate(600 600)" fill="none" stroke="${pal[0]}" stroke-width="3"><circle r="535"/><circle r="505"/><polygon points="${rf.roots.map((r,i)=>`${r.x*430*(.78+.16*rf.weights[i])},${r.y*430*(.78+.16*rf.weights[i])}`).join(" ")}"/><circle r="90"/><polygon points="${rf.roots.map(r=>`${r.x*140},${r.y*140}`).join(" ")}"/></g><circle cx="600" cy="600" r="10" fill="${pal[2]}"/></svg>`;download(new Blob([svg],{type:"image/svg+xml"}),`${slug()}-firma.svg`)}
+function jsonExport(){download(new Blob([JSON.stringify({name:data.n,id:data.id,architecture:architectures[state.arch].name,color:state.color,rootFrame:rf,nominalDNA:ndna},null,2)],{type:"application/json"}),`${slug()}-codigo.json`)}
+architectures.forEach((a,i)=>{let b=document.createElement("button");b.className="arch";b.innerHTML=`<canvas width="250" height="250"></canvas><span>${String(i+1).padStart(2,"0")} ${a.name}</span>`;b.onclick=()=>{state.arch=i;state.forced=true;updateUI()};$("#archgrid").append(b);render(b.querySelector("canvas"),false,i,true)});
+
+$("#generate").onclick=()=>{state.name=$("#name").value||"A";state.forced=false;state.progress=0;updateUI();play()};
+$("#name").onkeydown=e=>{if(e.key==="Enter")$("#generate").click()};
+$("#play").onclick=play;$("#pause").onclick=pause;$("#restart").onclick=restart;
+$("#detail").oninput=e=>{state.detail=+e.target.value;$("#detailOut").value=(state.detail*20)+"%";updateUI()};
+$("#glow").oninput=e=>{state.glow=+e.target.value;$("#glowOut").value=state.glow+"%";updateUI()};
+$("#symmetry").oninput=e=>{$("#symmetryOut").value=e.target.value+"%"};
+$$(".durations button").forEach(b=>b.onclick=()=>{state.duration=+b.dataset.dur;$$(".durations button").forEach(x=>x.classList.toggle("active",x===b))});
+$$(".swatch").forEach(b=>b.onclick=()=>{state.color=b.dataset.color;$$(".swatch").forEach(x=>x.classList.toggle("active",x===b));updateUI()});
+$$(".modes button").forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;$$(".modes button").forEach(x=>x.classList.toggle("active",x===b));updateUI()});
+$("#png").onclick=()=>canvasPng($("#mainCanvas"),`${slug()}-firma-${state.color}.png`);
+$("#jpng").onclick=()=>canvasPng($("#pendantCanvas"),`${slug()}-joyeria-${state.color}.png`);
+$("#svg").onclick=svgExport;$("#json").onclick=jsonExport;
+$("#webm").onclick=()=>toast("WEBM DISPONIBLE EN NAVEGADORES COMPATIBLES");
+$("#share").onclick=async()=>{try{await navigator.share({title:"Harmonia Nomen",text:`Mi firma geométrica: ${data.id}`})}catch(e){navigator.clipboard?.writeText(data.id);toast("IDENTIFICADOR COPIADO")}};
+updateUI();
+</script>
+</body>
+</html>
